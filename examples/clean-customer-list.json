@@ -1,0 +1,154 @@
+{
+  "name": "Clean an Arabic customer list",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1",
+      "name": "When clicking Execute",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Every name and number here is made up.\nreturn [\n  {\n    \"id\": 1,\n    \"name\": \"أحمد  عبد الرحمن\",\n    \"phone\": \"٠١٠٠١٢٣٤٥٦٧\",\n    \"quantity\": \"٣\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"احمد عبدالرحمن\",\n    \"phone\": \"+20 100 123 4567\",\n    \"quantity\": \"2\"\n  },\n  {\n    \"id\": 3,\n    \"name\": \"فاطمة الزهراء سعيد\",\n    \"phone\": \"+966 50 123 4567\",\n    \"quantity\": \"۵\"\n  },\n  {\n    \"id\": 4,\n    \"name\": \"فاطمه الزهراء سعيد\",\n    \"phone\": \"\",\n    \"quantity\": \"1\"\n  },\n  {\n    \"id\": 5,\n    \"name\": \"محمد علي\",\n    \"phone\": \"01112345678\",\n    \"quantity\": \"١٠\"\n  },\n  {\n    \"id\": 6,\n    \"name\": \"محمود علي\",\n    \"phone\": \"0111234567\",\n    \"quantity\": \"4\"\n  }\n].map((json) => ({ json }));"
+      },
+      "id": "a2",
+      "name": "Made-up customers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "convertDigits",
+        "digitFields": "quantity",
+        "options": {}
+      },
+      "id": "a3",
+      "name": "Convert digits",
+      "type": "n8n-nodes-arabic-data-cleaner.arabicDataCleaner",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "normalizeName",
+        "nameFields": "name",
+        "options": {}
+      },
+      "id": "a4",
+      "name": "Tidy names",
+      "type": "n8n-nodes-arabic-data-cleaner.arabicDataCleaner",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "normalizePhone",
+        "phoneField": "phone",
+        "defaultCountry": "EG",
+        "options": {}
+      },
+      "id": "a5",
+      "name": "Check phone numbers",
+      "type": "n8n-nodes-arabic-data-cleaner.arabicDataCleaner",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "findDuplicates",
+        "matchMode": "smart",
+        "duplicatePhoneField": "phone",
+        "duplicateNameField": "name",
+        "defaultCountry": "EG",
+        "options": {}
+      },
+      "id": "a6",
+      "name": "Flag duplicates",
+      "type": "n8n-nodes-arabic-data-cleaner.arabicDataCleaner",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute": {
+      "main": [
+        [
+          {
+            "node": "Made-up customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Made-up customers": {
+      "main": [
+        [
+          {
+            "node": "Convert digits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert digits": {
+      "main": [
+        [
+          {
+            "node": "Tidy names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tidy names": {
+      "main": [
+        [
+          {
+            "node": "Check phone numbers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check phone numbers": {
+      "main": [
+        [
+          {
+            "node": "Flag duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
